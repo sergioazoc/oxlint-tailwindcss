@@ -1,6 +1,17 @@
 # Changelog
 
-## Unreleased
+## 1.17.3
+
+One extractor fix: classes inside a template literal's `${…}` were never checked.
+
+### Before you upgrade
+
+- **Nothing to change in your config.**
+- **Reports that can appear with the same config:** any rule on the classes inside a template's
+  `${…}` or behind a TypeScript `as` / `satisfies`, and `no-dynamic-classes` on a class glued across
+  a `${…}` (`` `${big ? "p" : "m"}-${size}` ``).
+- **Reports that go away:** `no-dark-without-light` and `no-contradicting-variants` on one piece of
+  a template with expressions or of a `+` concatenation.
 
 ### Bug fixes
 

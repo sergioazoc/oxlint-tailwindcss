@@ -17,11 +17,11 @@ resultados.
 
 <!-- generated:comparison-summary -->
 
-| Resumen                                  | oxlint-tailwindcss 1.17.2 | @shadcn/lint 0.2.5 | eslint-plugin-better-tailwindcss 4.11.0 |
+| Resumen                                  | oxlint-tailwindcss 1.17.3 | @shadcn/lint 0.2.5 | eslint-plugin-better-tailwindcss 4.11.0 |
 | ---------------------------------------- | ------------------------- | ------------------ | --------------------------------------- |
 | Errores sembrados atrapados              | 50/56                     | 34/56              | 20/56                                   |
 | Falsas alarmas en líneas limpias         | 0/6                       | 0/6                | 0/6                                     |
-| En caliente, todas las reglas            | 1,0 s                     | 0,8 s              | 8,7 s                                   |
+| En caliente, todas las reglas            | 1,0 s                     | 0,9 s              | 11,5 s                                  |
 | Clases desconocidas que Tailwind compila | 0/77                      | 0/74               | 0/97                                    |
 | `--fix`: strings cuyo estilo cambió      | 0/1028                    | sin autofix        | 1/2865                                  |
 
