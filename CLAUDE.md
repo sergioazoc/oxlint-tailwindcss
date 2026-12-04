@@ -319,7 +319,14 @@ strings and cva-like config from remaining args.
   neighbouring string ending or starting with whitespace doesn't glue; an expression does), and a
   string whose last token is glued carries `runtimeClass` — the class it builds, as a template
   (`bg-${color}-500`) — for `no-dynamic-classes`. `tests/integration/concatenation.test.ts` holds
-  the matrix.
+  the matrix. The strings inside a template's `${}` are read the same way (#259): glued to a quasi
+  that doesn't end/start with whitespace or to an adjacent expression, with `runtimeClass` built
+  over the template's parts (`${big ? "p" : "m"}-${size}` → `p-${size}`);
+  `tests/integration/template-expressions.test.ts`. TS wrappers (`as`, `satisfies`, `!`, `<T>`) are
+  unwrapped at the top of `extractFromExpression`. Every piece of a template with expressions and
+  every concatenation operand carries `partial: true`, and `isFinalClassList` rejects it: the
+  relational rules never judge one piece of a runtime-assembled list on its own
+  (`` `bg-white ${d ? "dark:bg-black" : ""}` `` has its light base).
 - **Glued template fragments are cut before rules see them.** In `` `bg-${c}-500 p-4` `` the text
   touching a `${}` (`bg-`, `-500`) is a fragment of one runtime class. `createExtractorVisitors`
   runs `narrowGluedFragments` on every batch: a quasi whose `preserveLeadingSpace` /

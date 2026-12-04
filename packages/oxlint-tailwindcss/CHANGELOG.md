@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+### Bug fixes
+
+- **Classes inside a template literal's `${…}` are checked (#259).**
+  ``className={`flex ${ok ? "bg-green-500" : "bg-brand"}`}`` holds three classes, but the extractor
+  read only the template's static text, so no rule saw the two in the conditional, while the same
+  conditional outside a template was checked. It reached every template the plugin reads: in a JSX
+  attribute, a `cn()` argument, a `` tw`…` `` tag or a `className` variable. The strings in an
+  expression are now read like the operands of a `+` concatenation: text glued to the `${}`
+  (`` `bg-${ok ? "red" : "blue"}-500` ``) is a fragment no rule rewrites, and `no-dynamic-classes`
+  reports a class built across one (`` `${big ? "p" : "m"}-${size}` ``).
+- **TypeScript assertions no longer hide a class.** `"…" as string`, `satisfies` and `[…] as const`
+  wrap the same value, and the extractor skipped them.
+- **`no-dark-without-light` and `no-contradicting-variants` don't judge one piece of a class list
+  built at runtime.** In `` `dark:bg-black ${light}` `` or
+  `"bg-white " + (dark ? "dark:bg-black" : "")` the other pieces apply to the same element, so
+  `dark:bg-black` has its light base and `` `flex md:flex ${extra}` `` may need `md:flex` (when
+  `extra` is `hidden`). Both rules reported those pieces on their own.
+
 ## 1.17.2
 
 Two bug fixes: a design-system worker that could fall one message out of step under heavy CPU load,

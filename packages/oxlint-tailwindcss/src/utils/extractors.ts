@@ -56,6 +56,12 @@ export interface ClassLocation {
    * way it does inside a template literal.
    */
   runtimeClass?: string
+  /**
+   * A piece of one class list assembled at runtime: a quasi or a `${}` string of
+   * a template with expressions, or an operand of a `+` concatenation. The other
+   * pieces apply to the same element, so it is never the final list on its own.
+   */
+  partial?: boolean
 }
 
 /**
@@ -71,7 +77,9 @@ export interface ClassLocation {
  * the single home for that decision so it can't drift between them.
  */
 export function isFinalClassList(loc: ClassLocation): boolean {
-  return loc.origin === 'jsx-native'
+  // A piece of a template or a concatenation shares the element with the other
+  // pieces: `` `bg-white ${dark ? "dark:bg-black" : ""}` `` has its light base.
+  return loc.origin === 'jsx-native' && loc.partial !== true
 }
 
 /**
@@ -792,6 +800,16 @@ function extractLookupTable(
  * receive a fresh array.
  */
 function extractFromExpression(node: ESTree.Node, out: ClassLocation[] = []): ClassLocation[] {
+  // `"…" as string`, `[…] satisfies string[]`, `x!`: the same value underneath.
+  while (
+    node.type === 'TSAsExpression' ||
+    node.type === 'TSSatisfiesExpression' ||
+    node.type === 'TSNonNullExpression' ||
+    node.type === 'TSTypeAssertion'
+  ) {
+    node = (node as ESTree.TSAsExpression).expression
+  }
+
   if (node.type === 'Literal' && typeof node.value === 'string') {
     out.push({
       value: node.value,
@@ -899,12 +917,26 @@ function isStyleDeclaration(key: string, value: ESTree.Node): boolean {
   )
 }
 
+/**
+ * Every quasi of a template, and the classes in each `${}` between them (#259):
+ * `` `flex ${ok ? "bg-green-500" : "bg-brand"}` `` holds three. The strings in
+ * an expression are read like the operands of a `+` concatenation: glued to a
+ * neighbouring quasi that doesn't end (or start) with whitespace, or to an
+ * adjacent expression, and a glued last token carries its `runtimeClass`
+ * (`${big ? "p" : "m"}-${size}` → `p-${size}`). A template with an expression
+ * is one class list assembled at runtime, so every piece of it is `partial`.
+ */
 function appendFromTemplateLiteral(
   node: ESTree.TemplateLiteral,
   out: ClassLocation[],
 ): ClassLocation[] {
-  for (let i = 0; i < node.quasis.length; i++) {
-    const quasi = node.quasis[i]
+  const { quasis, expressions } = node
+  const partial = expressions.length > 0 ? true : undefined
+  // The template as concatenation operands, for `runtimeClass`.
+  let operands: ESTree.Node[] | null = null
+  let strings: (string | undefined)[] | null = null
+  for (let i = 0; i < quasis.length; i++) {
+    const quasi = quasis[i]
     const value = quasi.value.raw
     if (value.trim().length > 0) {
       // +1 skips the opening delimiter (` or })
@@ -916,9 +948,43 @@ function appendFromTemplateLiteral(
         node: quasi,
         range: [start, start + value.length],
         preserveLeadingSpace: i > 0,
-        preserveTrailingSpace: i < node.quasis.length - 1,
+        preserveTrailingSpace: i < quasis.length - 1,
         templateLine: node.loc?.start.line,
+        partial,
       })
+    }
+    if (i >= expressions.length) continue
+
+    const inner = extractFromExpression(expressions[i], [])
+    if (inner.length === 0) continue
+    // An empty quasi puts the expression against its neighbouring expression
+    // (`${a}${b}`), or against the template's edge (nothing to glue to).
+    const before = value
+    const after = quasis[i + 1].value.raw
+    const glueBefore = before.length > 0 ? !/\s$/.test(before) : i > 0
+    const glueAfter = after.length > 0 ? !/^\s/.test(after) : i + 1 < expressions.length
+    for (const loc of inner) {
+      loc.partial = true
+      if (glueBefore) loc.preserveLeadingSpace = true
+      if (glueAfter) {
+        loc.preserveTrailingSpace = true
+        if (!/\s$/.test(loc.value)) {
+          if (!operands || !strings) {
+            operands = []
+            strings = []
+            for (let j = 0; j < quasis.length; j++) {
+              operands.push(quasis[j])
+              strings.push(quasis[j].value.raw)
+              if (j < expressions.length) {
+                operands.push(expressions[j])
+                strings.push(undefined)
+              }
+            }
+          }
+          loc.runtimeClass ??= runtimeClass(loc.value, operands, strings, 2 * i + 1)
+        }
+      }
+      out.push(loc)
     }
   }
   return out
@@ -975,6 +1041,7 @@ function appendFromConcatenation(
     if (value === undefined) {
       const inner = extractFromExpression(operands[i], [])
       for (const loc of inner) {
+        loc.partial = true
         if (glueBefore) loc.preserveLeadingSpace = true
         if (glueAfter) {
           loc.preserveTrailingSpace = true
@@ -993,6 +1060,7 @@ function appendFromConcatenation(
       range: [operand.range[0] + 1, operand.range[1] - 1],
       preserveLeadingSpace: glueBefore,
       preserveTrailingSpace: glueAfter,
+      partial: true,
     }
     if (glueAfter && !/\s$/.test(value))
       loc.runtimeClass = runtimeClass(value, operands, strings, i)
