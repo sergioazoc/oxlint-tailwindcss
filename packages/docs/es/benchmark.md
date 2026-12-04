@@ -18,9 +18,9 @@ job semanal comprueba que una corrida nueva siga de acuerdo con él.
 - **Corpus**:
   [shadcn-ui/ui `apps/v4`](https://github.com/shadcn-ui/ui/tree/98a1fe67b439324ddc857f47fbdce056600a4329/apps/v4)
   @ `98a1fe67`, 880 archivos
-- **Versiones**: oxlint-tailwindcss 1.17.2, @shadcn/lint 0.2.5, eslint-plugin-better-tailwindcss
+- **Versiones**: oxlint-tailwindcss 1.17.3, @shadcn/lint 0.2.5, eslint-plugin-better-tailwindcss
   4.11.0; oxlint 1.93.0, tailwindcss 4.3.5
-- **Máquina**: Apple M4 Pro, 12 cores, darwin 25.5.0, Node 24.19.0; mediana de 5 corridas
+- **Máquina**: Apple M4 Pro, 12 cores, darwin 27.2.0, Node 24.19.0; mediana de 5 corridas
 
 <!-- /generated:bench-setup -->
 
@@ -37,11 +37,11 @@ las otras dos.
 
 | Herramienta                      | Reglas       | En caliente | En frío | Diagnósticos |
 | -------------------------------- | ------------ | ----------- | ------- | ------------ |
-| oxlint-tailwindcss               | todas        | 1,0 s       | 4,4 s   | 3264         |
+| oxlint-tailwindcss               | todas        | 1,0 s       | 4,5 s   | 3264         |
 | oxlint-tailwindcss               | recomendadas | 0,8 s       | 4,3 s   | 352          |
-| @shadcn/lint                     | todas        | 0,8 s       | —       | 2613         |
-| eslint-plugin-better-tailwindcss | todas        | 8,7 s       | —       | 6284         |
-| eslint-plugin-better-tailwindcss | recomendadas | 6,9 s       | —       | 705          |
+| @shadcn/lint                     | todas        | 0,9 s       | —       | 2613         |
+| eslint-plugin-better-tailwindcss | todas        | 11,5 s      | —       | 6284         |
+| eslint-plugin-better-tailwindcss | recomendadas | 9,5 s       | —       | 705          |
 
 <!-- /generated:bench-speed -->
 
