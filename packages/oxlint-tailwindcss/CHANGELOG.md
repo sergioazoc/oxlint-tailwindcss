@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Bug fixes
+
+- **A file with no classes no longer loads the design system (#265).** `enforce-shorthand`,
+  `enforce-logical`, `enforce-physical`, `no-contradicting-variants`, `no-dark-without-light` and
+  `enforce-consistent-line-wrapping` (with `wrapLines: "all"`) loaded it on the first call or
+  variable of any file, so linting a file with nothing but `fetch("/x")` on a cold cache took
+  seconds. They now load it on the first class, as the other rules did. Reports don't change.
+
 ## 1.17.3
 
 One extractor fix: classes inside a template literal's `${…}` were never checked.
