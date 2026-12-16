@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.17.4
+
+One performance fix: six rules loaded the design system even for a file with no classes.
+
+### Before you upgrade
+
+- **Nothing to change in your config.** Every rule reports the same as in 1.17.3.
 
 ### Bug fixes
 
