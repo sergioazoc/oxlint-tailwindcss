@@ -368,7 +368,8 @@ export interface ExtractorVisitorOptions {
  * Creates the 4 standard AST visitor callbacks that all rules use.
  * Resolves extractor config lazily from context.settings on first visitor call.
  * Template fragments glued to `${}` are cut out unless `options.raw` is set
- * (see `narrowGluedFragments`).
+ * (see `narrowGluedFragments`). `check` runs only when there is something to
+ * check: it is never called with an empty list.
  */
 export function createExtractorVisitors(
   context: Parameters<typeof reportSettingsProblems>[0],
@@ -381,9 +382,12 @@ export function createExtractorVisitors(
   TaggedTemplateExpression: (node: ESTree.TaggedTemplateExpression) => void
   VariableDeclarator: (node: ESTree.VariableDeclarator) => void
 } {
-  const deliver = options.raw
-    ? check
-    : (locations: ClassLocation[]) => check(narrowGluedFragments(locations))
+  // `check` never gets an empty list: most calls and variables hold no class, and
+  // a rule may load the design system (seconds, on a cold cache) first thing (#265).
+  const deliver = (extracted: ClassLocation[]) => {
+    const locations = options.raw ? extracted : narrowGluedFragments(extracted)
+    if (locations.length > 0) check(locations)
+  }
   return {
     // Every rule builds on these visitors, so every rule checks the settings.
     Program(node) {
