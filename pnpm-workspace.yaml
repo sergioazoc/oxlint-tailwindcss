@@ -1,9 +1,9 @@
 packages:
   - 'packages/*'
 catalog:
-  '@oxlint/plugins': ^1.93.0
-  oxfmt: ^0.78.0
-  oxlint: ^1.93.0
+  '@oxlint/plugins': ^1.99.0
+  oxfmt: ^0.84.0
+  oxlint: ^1.99.0
 allowBuilds:
   esbuild: true
   # wrangler-action runs `pnpm add wrangler` for the Cloudflare Pages deploy;

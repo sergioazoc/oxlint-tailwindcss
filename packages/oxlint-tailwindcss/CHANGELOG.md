@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.18.0
+
+One feature: Astro's `class:list` is read as a class attribute.
+
+### Before you upgrade
+
+- **Nothing to change in your config.** Reports change only in JSX that writes a `class:list`
+  attribute; to leave it out, add it to `settings.tailwindcss.exclude.attributes`.
+
+### Features
+
+- **Astro's `class:list` is a class attribute.** Strings, nested arrays, conditionals and object
+  keys are read, as in `cn()`. The extractor skipped every namespaced attribute, even one listed in
+  `settings.tailwindcss.attributes`; those now match by exact name. oxlint doesn't pass `.astro`
+  markup to plugins yet, so classes there are still not linted: this is ready for when it does.
+
 ## 1.17.4
 
 One performance fix: six rules loaded the design system even for a file with no classes.

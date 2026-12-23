@@ -10,7 +10,7 @@ description: "Which parts of .vue, .svelte and .astro files oxlint-tailwindcss c
 `<script>` blocks (and Astro's frontmatter) and never the markup. Classes written in a template are
 not checked yet.
 
-This is how oxlint 1.93 behaves, and the plugin's end-to-end suite locks it against the real binary.
+This is how oxlint 1.99 behaves, and the plugin's end-to-end suite locks it against the real binary.
 
 ## What gets linted
 
@@ -41,10 +41,11 @@ This is how oxlint 1.93 behaves, and the plugin's end-to-end suite locks it agai
 
 ## Sorting template classes
 
-[oxfmt](https://oxc.rs/docs/guide/usage/formatter)'s `sortTailwindcss` sorts class attributes in
-**`.vue` templates** (not `.svelte` or `.astro`), using the same Tailwind order as
-[`enforce-sort-order`](/rules/enforce-sort-order). If you format with oxfmt, Vue template classes
-are kept sorted even though the linter can't see them. See [Interop](/interop) for the setup.
+[oxfmt](https://oxc.rs/docs/guide/usage/formatter)'s `sortTailwindcss` sorts class attributes in the
+markup of **`.vue`**, **`.astro`** (oxfmt 0.83 or later, `class:list` included) and **`.svelte`**
+(oxfmt 0.84 or later) files, using the same Tailwind order as
+[`enforce-sort-order`](/rules/enforce-sort-order). If you format with oxfmt, those classes are kept
+sorted even though the linter can't see them. See [Interop](/interop) for the setup.
 
 ## When will templates be linted?
 
@@ -52,7 +53,7 @@ It depends on oxlint exposing SFC templates to JS plugins. That work is tracked 
 Language Plugins RFC ([oxc#21936](https://github.com/oxc-project/oxc/discussions/21936)), its
 umbrella issue ([oxc#23207](https://github.com/oxc-project/oxc/issues/23207)) and
 [oxc#20501](https://github.com/oxc-project/oxc/pull/20501) (reporting at real file positions). None
-of it has shipped as of oxlint 1.93.
+of it has shipped as of oxlint 1.99.
 
 The plugin's test suite includes canaries that fail the day oxlint changes what plugins can see.
 Template support follows once oxlint makes it possible.

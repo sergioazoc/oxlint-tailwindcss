@@ -6,6 +6,7 @@ import {
   type ExtractorConfig,
   extractFromCallExpression,
   extractFromJSXAttribute,
+  isFinalClassList,
   extractFromTaggedTemplate,
   extractFromVariableDeclarator,
   getExtractorConfig,
@@ -172,6 +173,34 @@ describe('attributePatterns — regex JSX attribute matching (#134)', () => {
 
   it('matches nothing extra with the default empty patterns', () => {
     expect(extractFromJSXAttribute(namedAttr('contentContainerClassName', 'p-4'))).toHaveLength(0)
+  })
+})
+
+describe('namespaced attributes', () => {
+  const namespaced = (namespace: string, name: string): ESTree.JSXAttribute =>
+    ({
+      type: 'JSXAttribute',
+      name: {
+        type: 'JSXNamespacedName',
+        namespace: { type: 'JSXIdentifier', name: namespace },
+        name: { type: 'JSXIdentifier', name },
+      },
+      value: { type: 'Literal', value: 'p-4', range: RANGE },
+      parent: { type: 'JSXOpeningElement', name: { type: 'JSXIdentifier', name: 'div' } },
+    }) as unknown as ESTree.JSXAttribute
+
+  it("reads Astro's class:list by default, never as the element's final list", () => {
+    const [loc] = extractFromJSXAttribute(namespaced('class', 'list'))
+    expect(loc.value).toBe('p-4')
+    expect(isFinalClassList(loc)).toBe(false)
+  })
+
+  it('matches a namespaced name exactly, never by pattern', () => {
+    const config: ExtractorConfig = { ...DEFAULT_EXTRACTOR_CONFIG, attributePatterns: [/class/] }
+    expect(extractFromJSXAttribute(namespaced('class', 'active'), config)).toEqual([])
+    const listed: ExtractorConfig = { ...DEFAULT_EXTRACTOR_CONFIG, attributes: ['ui:class'] }
+    expect(extractFromJSXAttribute(namespaced('ui', 'class'), listed)).toHaveLength(1)
+    expect(extractFromJSXAttribute(namespaced('class', 'list'), listed)).toEqual([])
   })
 })
 
@@ -347,7 +376,7 @@ describe('calleeExtractors — structured routing for custom callees (#155)', ()
   describe('config resolution (getExtractorConfig)', () => {
     // One rule context serves every file of a worker, and a nested
     // .oxlintrc.json gives some files their own settings — a fresh settings
-    // object per file (oxlint 1.93). The config must follow the file.
+    // object per file (oxlint 1.99). The config must follow the file.
     it('follows the settings of the file being linted, not the first one', () => {
       const ctx: { settings?: Record<string, unknown> } = {
         settings: { tailwindcss: { attributes: ['tw'] } },

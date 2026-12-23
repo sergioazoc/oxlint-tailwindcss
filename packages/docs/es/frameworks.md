@@ -10,7 +10,7 @@ plugin. En los archivos `.vue`, `.svelte` y `.astro` eso es el **script**, no el
 pasa a los plugins JS los bloques `<script>` (y el frontmatter de Astro) y nunca el markup. Las
 clases escritas en un template todavía no se revisan.
 
-Así se comporta oxlint 1.93, y la suite end-to-end del plugin lo fija contra el binario real.
+Así se comporta oxlint 1.99, y la suite end-to-end del plugin lo fija contra el binario real.
 
 ## Qué se lintea
 
@@ -44,10 +44,10 @@ Así se comporta oxlint 1.93, y la suite end-to-end del plugin lo fija contra el
 ## Ordenar las clases del template
 
 El `sortTailwindcss` de [oxfmt](https://oxc.rs/docs/guide/usage/formatter) ordena los atributos de
-clase en **templates `.vue`** (no en `.svelte` ni `.astro`), con el mismo orden de Tailwind que
-[`enforce-sort-order`](/es/rules/enforce-sort-order). Si formateas con oxfmt, las clases de los
-templates de Vue quedan ordenadas aunque el linter no pueda verlas. Ver [Interop](/es/interop) para
-la configuración.
+clase en el markup de los archivos **`.vue`**, **`.astro`** (desde oxfmt 0.83, incluido
+`class:list`) y **`.svelte`** (desde oxfmt 0.84), con el mismo orden de Tailwind que
+[`enforce-sort-order`](/es/rules/enforce-sort-order). Si formateas con oxfmt, esas clases quedan
+ordenadas aunque el linter no pueda verlas. Ver [Interop](/es/interop) para la configuración.
 
 ## ¿Cuándo se van a lintear los templates?
 
@@ -56,7 +56,7 @@ upstream en el RFC de Language Plugins
 ([oxc#21936](https://github.com/oxc-project/oxc/discussions/21936)), su issue paraguas
 ([oxc#23207](https://github.com/oxc-project/oxc/issues/23207)) y
 [oxc#20501](https://github.com/oxc-project/oxc/pull/20501) (reportar en las posiciones reales del
-archivo). Nada de eso salió todavía en oxlint 1.93.
+archivo). Nada de eso salió todavía en oxlint 1.99.
 
 La suite de tests del plugin incluye canarios que fallan el día que oxlint cambie lo que los plugins
 pueden ver. El soporte de templates llega cuando oxlint lo haga posible.
