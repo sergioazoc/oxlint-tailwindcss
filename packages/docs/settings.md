@@ -149,10 +149,13 @@ The plugin scans these locations by default:
 
 | Kind              | Defaults                                                                                                           |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Attributes        | `className`, `class` (JSX)                                                                                         |
+| Attributes        | `className`, `class` (JSX), `class:list`                                                                           |
 | Callees           | `cn`, `clsx`, `cva`, `twMerge`, `tv`, `cx`, `classnames`, `ctl`, `twJoin`, `cc`, `clb`, `cnb`, `objstr`, `classed` |
 | Tags              | `` tw`...` `` (tagged template literals)                                                                           |
 | Variable patterns | `/^classNames?$/`, `/^classes$/`, `/^styles?$/`                                                                    |
+
+`class:list` is Astro's: its strings, arrays and object keys are read, as in `cn()`. It takes effect
+in `.astro` markup once oxlint passes markup to plugins (see [Vue, Svelte & Astro](/frameworks)).
 
 `attributes`, `callees`, and `tags` match **exact names**. Two axes match by **regex**, and their
 scope differs — mind which one you want:

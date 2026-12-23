@@ -15,7 +15,7 @@
     "tools": {
       "tailwindcss": {
         "name": "oxlint-tailwindcss",
-        "version": "1.17.4",
+        "version": "1.18.0",
         "config": "otw-all"
       },
       "shadcn": {
@@ -25,11 +25,11 @@
       },
       "better-tailwindcss": {
         "name": "eslint-plugin-better-tailwindcss",
-        "version": "4.11.0",
+        "version": "4.12.0",
         "config": "btw-all"
       }
     },
-    "oxlint": "1.93.0",
+    "oxlint": "1.99.0",
     "tailwindcss": "4.3.5"
   },
   "concerns": [
@@ -1570,8 +1570,8 @@
           "tailwindcss/no-borrowed-component-styles": 1,
           "tailwindcss/no-dark-without-light": 1
         },
-        "warmMs": 1149,
-        "coldMs": 4943
+        "warmMs": 970,
+        "coldMs": 4543
       },
       "recommended": {
         "config": "otw-recommended",
@@ -1592,8 +1592,8 @@
           "tailwindcss/enforce-negative-arbitrary-values": 1,
           "tailwindcss/no-dark-without-light": 1
         },
-        "warmMs": 1039,
-        "coldMs": 4752
+        "warmMs": 853,
+        "coldMs": 4200
       }
     },
     "shadcn": {
@@ -1610,7 +1610,7 @@
           "shadcn/no-inline-styles": 33,
           "shadcn/require-static-classes": 3
         },
-        "warmMs": 860
+        "warmMs": 843
       }
     },
     "better-tailwindcss": {
@@ -1630,7 +1630,7 @@
           "better-tailwindcss/enforce-consistent-variable-syntax": 4,
           "better-tailwindcss/no-concatenated-classes": 1
         },
-        "warmMs": 9310
+        "warmMs": 10181
       },
       "recommended": {
         "config": "btw-recommended",
@@ -1643,7 +1643,7 @@
           "better-tailwindcss/no-deprecated-classes": 11,
           "better-tailwindcss/no-concatenated-classes": 1
         },
-        "warmMs": 9248
+        "warmMs": 8143
       }
     }
   },

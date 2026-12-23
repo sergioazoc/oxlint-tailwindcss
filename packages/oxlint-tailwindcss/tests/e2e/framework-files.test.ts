@@ -8,7 +8,7 @@ import { assertFreshDist, DIST_CJS } from './helpers/dist'
 // What oxlint actually hands a JS plugin in Vue, Svelte and Astro files, locked
 // end to end with the real binary and the built plugin.
 //
-// Verified behavior (oxlint 1.93.0): oxlint's partial loaders pass JS plugins
+// Verified behavior (oxlint 1.99.0): oxlint's partial loaders pass JS plugins
 // the `<script>` blocks of `.vue` (incl. `lang="tsx"`), both scripts of
 // `.svelte` (`<script module>` + instance), and Astro's frontmatter and
 // `<script>` tags — each as its own program, with diagnostics and fixes mapped
@@ -249,8 +249,8 @@ describe('E2E: --fix in framework files', () => {
   })
 })
 
-describe('E2E: oxfmt sorts template classes in .vue only (the docs recommend it)', () => {
-  it('CANARY: oxfmt sorts a .vue template, leaves .svelte and .astro alone', () => {
+describe('E2E: oxfmt sorts the classes in markup (the docs recommend it)', () => {
+  it('CANARY: oxfmt sorts a .vue template and .svelte and .astro markup, class:list included', () => {
     const dir = mkdtempSync(resolve(tmpdir(), 'oxtw-frameworks-oxfmt-'))
     try {
       writeFileSync(
@@ -264,12 +264,14 @@ describe('E2E: oxfmt sorts template classes in .vue only (the docs recommend it)
       writeFileSync(resolve(dir, 'B.svelte'), '<div class="p-4 flex">x</div>\n')
       writeFileSync(
         resolve(dir, 'C.astro'),
-        '---\nconst a = 1\n---\n<div class="p-4 flex">x</div>\n',
+        '---\nconst a = 1\n---\n<div class="p-4 flex">x</div>\n<p class:list={["p-4 flex"]}>y</p>\n',
       )
       run(OXFMT, ['--write', 'A.vue', 'B.svelte', 'C.astro'], dir)
       expect(readFileSync(resolve(dir, 'A.vue'), 'utf8')).toContain('class="flex p-4"')
-      expect(readFileSync(resolve(dir, 'B.svelte'), 'utf8')).toContain('class="p-4 flex"')
-      expect(readFileSync(resolve(dir, 'C.astro'), 'utf8')).toContain('class="p-4 flex"')
+      expect(readFileSync(resolve(dir, 'B.svelte'), 'utf8')).toContain('class="flex p-4"')
+      const astro = readFileSync(resolve(dir, 'C.astro'), 'utf8')
+      expect(astro).toContain('class="flex p-4"')
+      expect(astro).toContain('class:list={["flex p-4"]}')
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

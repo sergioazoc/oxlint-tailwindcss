@@ -58,8 +58,9 @@ export interface ClassLocation {
   runtimeClass?: string
   /**
    * A piece of one class list assembled at runtime: a quasi or a `${}` string of
-   * a template with expressions, or an operand of a `+` concatenation. The other
-   * pieces apply to the same element, so it is never the final list on its own.
+   * a template with expressions, an operand of a `+` concatenation, or anything
+   * in Astro's `class:list`, which joins `class` too. The other pieces apply to
+   * the same element, so it is never the final list on its own.
    */
   partial?: boolean
 }
@@ -120,7 +121,7 @@ const CALLEE_EXTRACTOR_KINDS: ReadonlySet<CalleeExtractorKind> = new Set([
 const DEFAULT_VARIABLE_PATTERNS = [/^classNames?$/, /^classes$/, /^styles?$/]
 
 export const DEFAULT_EXTRACTOR_CONFIG: ExtractorConfig = {
-  attributes: ['className', 'class'],
+  attributes: ['className', 'class', 'class:list'],
   // No default attribute patterns — exact `attributes` matching is the default
   // (#134). Opt in via `settings.tailwindcss.attributePatterns` for props like
   // `*ClassName` (React Native / Uniwind).
@@ -442,6 +443,9 @@ function jsxHostOrigin(node: ESTree.JSXAttribute): ClassOrigin {
   return 'jsx-component'
 }
 
+/** Astro's `class:list`: a clsx-style value, joined with the element's `class`. */
+const CLASS_LIST = 'class:list'
+
 /**
  * Extracts class locations from a JSXAttribute node.
  * Handles: className="...", className={`...`}, className={cond ? "..." : "..."}
@@ -450,13 +454,19 @@ export function extractFromJSXAttribute(
   node: ESTree.JSXAttribute,
   config: ExtractorConfig = DEFAULT_EXTRACTOR_CONFIG,
 ): ClassLocation[] {
-  const name = node.name.type === 'JSXIdentifier' ? node.name.name : undefined
   // Exact `attributes` match, or a regex `attributePatterns` match (#134) — the
   // latter lets `*ClassName` conventions (React Native / Uniwind) be caught
   // without listing every prop. Exact-match stays the default (patterns empty).
+  // A namespaced name (`class:list`) only matches exactly: a loose pattern like
+  // `class` must not reach Solid's `class:active={on}`.
+  const plain = node.name.type === 'JSXIdentifier'
+  const name =
+    node.name.type === 'JSXIdentifier'
+      ? node.name.name
+      : `${node.name.namespace.name}:${node.name.name.name}`
   if (
-    !name ||
-    (!config.attributes.includes(name) && !config.attributePatterns.some((p) => p.test(name)))
+    !config.attributes.includes(name) &&
+    !(plain && config.attributePatterns.some((p) => p.test(name)))
   ) {
     return []
   }
@@ -464,6 +474,14 @@ export function extractFromJSXAttribute(
   if (!node.value) return []
 
   const hostOrigin = jsxHostOrigin(node)
+
+  if (name === CLASS_LIST) {
+    const value = node.value.type === 'JSXExpressionContainer' ? node.value.expression : node.value
+    // An object's KEYS are the classes here, as in `cn({ … })`.
+    const locations = withOrigin(extractFromExpression(value), hostOrigin)
+    for (const loc of locations) loc.partial = true
+    return locations
+  }
 
   // className="literal string"
   if (node.value.type === 'Literal' && typeof node.value.value === 'string') {
