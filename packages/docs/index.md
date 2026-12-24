@@ -101,3 +101,10 @@ npx oxlint
 
 `entryPoint` is the CSS file where you `@import "tailwindcss"`. [Setup](/setup) has the recommended
 rules and the editor, monorepo and formatter setup.
+
+## Why it exists
+
+I wanted to lint our Tailwind CSS classes with oxlint at work, and nothing was built for that
+combination. I wrote about
+[the story and the decisions behind it](https://sergioazocar.com/en/blog/oxlint-tailwindcss-the-linting-plugin-tailwind-v4-needed/),
+with an interactive example of the bug [`no-dynamic-classes`](/rules/no-dynamic-classes) catches.
