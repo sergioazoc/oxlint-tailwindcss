@@ -30,6 +30,12 @@ function pages(dir: string, skip: Set<string>): string[] {
 const EN = pages(DOCS, SKIP)
 const ES = pages(join(DOCS, 'es'), new Set(['node_modules'])).map((p) => p.replace(/^es\//, ''))
 
+/** External pages that exist in both languages: Spanish URL → its English twin. */
+const TWINS: Record<string, string> = {
+  'https://sergioazocar.com/blog/oxlint-tailwindcss-el-plugin-de-linting-que-tailwind-v4-necesitaba/':
+    'https://sergioazocar.com/en/blog/oxlint-tailwindcss-the-linting-plugin-tailwind-v4-needed/',
+}
+
 /** Code blocks removed, so their contents can't read as headings or links. */
 const prose = (md: string) => md.replace(/^```[\s\S]*?^```/gm, '')
 
@@ -44,6 +50,7 @@ function shape(md: string, locale: 'en' | 'es') {
       .map((m) => m[1])
       // An absolute link to this site's Spanish page is the English page's twin.
       .map((url) => (locale === 'es' ? url.replace(`${DOCS_URL}/es/`, `${DOCS_URL}/`) : url))
+      .map((url) => (locale === 'es' ? (TWINS[url] ?? url) : url))
       .sort(),
     internalLinks: [...text.matchAll(/\]\((\/[^)\s]*)\)/g)]
       .map((m) => (locale === 'es' ? m[1].replace(/^\/es(?=\/|$)/, '') || '/' : m[1]))
