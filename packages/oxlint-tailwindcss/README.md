@@ -142,6 +142,13 @@ Only 2 runtime dependencies: `@tailwindcss/node` and `tailwindcss`.
 Upgrading from v0? See the
 [migration guide](https://oxlint-tailwindcss.pages.dev/migration/v0-to-v1).
 
+## Why it exists
+
+I wanted to lint our Tailwind CSS classes with oxlint at work, and nothing was built for that
+combination. I wrote about
+[the story and the decisions behind it](https://sergioazocar.com/en/blog/oxlint-tailwindcss-the-linting-plugin-tailwind-v4-needed/),
+with an interactive example of the bug `no-dynamic-classes` catches.
+
 ## License
 
 MIT

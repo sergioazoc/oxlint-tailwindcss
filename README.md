@@ -66,6 +66,10 @@ variables, typography plugin) for exact, machine-independent results.
 - **Lightweight & fast** — native oxlint plugin with content-hash disk caching; only two runtime
   dependencies (`@tailwindcss/node`, `tailwindcss`).
 
+I wrote about
+[the story and the decisions behind it](https://sergioazocar.com/en/blog/oxlint-tailwindcss-the-linting-plugin-tailwind-v4-needed/),
+with an interactive example of the bug `no-dynamic-classes` catches.
+
 ## Quick start
 
 ```bash
